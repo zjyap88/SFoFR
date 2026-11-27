@@ -1,0 +1,5 @@
+"study","setting","lag","modal_pair","modal_count","L_main_gt_L_int","n_rep"
+"sim1_L2",1,2,"4,4",72,23,100
+"sim1_L4",1,4,"4,4",71,21,100
+"sim2_L2",2,2,"8,4",43,92,100
+"sim2_L4",2,4,"8,4",36,95,100
