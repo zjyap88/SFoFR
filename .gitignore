@@ -1,4 +1,16 @@
 .DS_Store
 __MACOSX/
 ._*
-.Rhistory
+
+# Local generated outputs
+/output_full/
+/reconstructed_tables/
+/reconstructed_figures/
+
+# Local dependency environments and R files
+/.venv/
+/renv/
+/.Rprofile
+/.Rhistory
+/.RData
+/.Rproj.user/
