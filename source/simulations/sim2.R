@@ -1,3 +1,4 @@
+# Simulation 2 uses calibrated main and second-order coefficient contributions.
 options(stringsAsFactors = FALSE)
 SIM2_P <- 5L
 .sim2_covariance_cache <- new.env(parent = emptyenv())
@@ -38,9 +39,9 @@ generate_sim2_latent_predictors <- function(n, grid, Lag, p = SIM2_P, jitter = 1
   p <- as.integer(p)[1L]
   grid <- as.numeric(grid)
   if (n < 1L) stop_sim2("n must be positive.")
-  if (p != 5L) stop_sim2("The final simulation DGP uses p=5.")
+  if (p != 5L) stop_sim2("The published design uses p = 5.")
   if (!(Lag %in% c(2L, 4L))) {
-    stop_sim2("Lag must be 2 or 4 for the final experiment.")
+    stop_sim2("Lag must be 2 or 4 for the published design.")
   }
   R <- sim2_covariance_cholesky(grid, jitter = jitter)
   V <- vector("list", p + Lag)
@@ -61,9 +62,9 @@ sim2_main_coefficient <- function(index, s, t) {
   index <- as.integer(index)[1L]
   S <- outer(as.numeric(s), rep(1, length(t)))
   T <- outer(rep(1, length(s)), as.numeric(t))
-  switch (as.character(index), "1" = 3 * exp(- 100 * (S - 0.7)^2) * sin(2 * pi * T),
+  switch(as.character(index), "1" = 3 * exp(- 100 * (S - 0.7)^2) * sin(2 * pi * T),
     "2" = 2 * sin(4 * pi * S) * exp(- T), "3" = 2.5 * exp(- 50 * ((S - 0.35)^2 + (T - 0.4)^2)),
-    "4" = 2 * sin(3 * pi * S) * cos(2 * pi * T), stop_sim2("fine beta index must be 1,2,3 or 4."))
+    "4" = 2 * sin(3 * pi * S) * cos(2 * pi * T), stop_sim2("Fine beta index must be 1, 2, 3 or 4."))
 }
 
 sim2_predictor_list <- function(X) {
@@ -94,7 +95,7 @@ normalize_sim2_setting <- function(setting) {
 
 sim2_design_label <- function(setting) {
   setting <- normalize_sim2_setting(setting)
-  switch (setting, sim2 = "sim2_smooth_interactions_4M3I")
+  switch(setting, sim2 = "sim2_smooth_interactions_4M3I")
 }
 
 sim2_true_support <- function(setting) {
@@ -125,7 +126,7 @@ sim2_centered_cross_energy <- function(A, B, grid) {
   mean(rowSums(sweep(Ac * Bc, 2L, w, "*")))
 }
 
-# Localized and oscillatory main-effect coefficient shapes.
+# Localised and oscillatory main-effect coefficient shapes.
 
 sim2_main_components <- function(X, s_grid, t_grid) {
   Xl <- sim2_predictor_list(X)
@@ -194,14 +195,14 @@ calibrate_sim2_components <- function(main_total, interaction_list, t_grid,
   if (!is.finite(E_main) || E_main <= 0 || any(!is.finite(E_int_raw) | E_int_raw <= 0)) {
     stop("Degenerate latent component energy during simulation 2 calibration.", call. = FALSE)
   }
-  # Equalize marginal interaction contribution energy.
+  # Equalise marginal interaction contribution energy.
   unit_scales <- 1 / sqrt(E_int_raw)
   J_unit <- matrix(0, nrow = nrow(main_total), ncol = ncol(main_total))
   for (nm in int_names) {
     J_unit <- J_unit + unit_scales[nm] * interaction_list[[nm]]
   }
   E_J_unit <- sim2_centered_energy(J_unit, t_grid)
-  # Gaussian third moments vanish, so main and centered quadratic terms are orthogonal.
+  # Gaussian third moments vanish, so main and centred quadratic terms are orthogonal.
   # E_I/E_M = q and (E_M + E_I)/sigma^2 = SNR imply E_M = sigma^2*SNR/(1+q).
   # This fixes main energy independently of interaction shape.
   target_main_energy <- response_noise_var * target_signal_snr / (1 + target_interaction_main_ratio)

@@ -35,7 +35,7 @@ prepare_run <- function(root, config) {
   dir.create(parent, recursive = TRUE, showWarnings = FALSE)
   parent <- normalizePath(parent, mustWork = TRUE)
   if (parent == root || startsWith(parent, paste0(root, "/")))
-    stop("results_dir must be outside the source package")
+    stop("results_dir must be outside the source directory.")
   mode <- if (is_published_config(config)) "published" else "custom"
   output <- file.path(parent, paste0(mode, "-", fingerprint$id))
   dir.create(output, recursive = TRUE, showWarnings = FALSE)

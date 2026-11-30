@@ -1,4 +1,4 @@
-# SC package adaptation, supplied grouped folds and model fitting.
+# SC package adaptation, supplied folds and model fitting.
 
 predict_sc <- function(fit_sc, X_test, t_y_test = NULL) {
   X_test <- lapply(X_test, as_double_matrix)
@@ -23,11 +23,12 @@ predict_sc <- function(fit_sc, X_test, t_y_test = NULL) {
 }
 
 # Temporarily supply exact training folds to FRegSigCom, restoring the binding on exit.
+# The internal helper name is retained; the supplied folds need not be grouped.
 with_sc_grouped_folds <- function(folds, expr) {
   ns <- asNamespace("FRegSigCom")
   binding_name <- "cv.folds"
   if (!exists(binding_name, envir = ns, inherits = FALSE)) {
-    stop("FRegSigCom is incompatible with the published grouped-CV protocol: ",
+    stop("FRegSigCom is incompatible with the published supplied-fold CV protocol: ",
       "its namespace does not expose cv.folds. Install and verify the ",
       "required compatible version; package-controlled folds are not an acceptable substitute.",
       call. = FALSE)
@@ -106,7 +107,7 @@ fit_sc_model <- function(dat, folds, variant, cfg, seed, truth = NULL) {
       ncomp = if (length(opt_K)) as.integer(opt_K[1L]) else NA_integer_,
       fitted_model = if (save_native_fit()) fit$fit else NULL))
   }
-  if (is.null(truth)) stop("SC Oracle requires true support")
+  if (is.null(truth)) stop("SC True requires the true support.")
   p <- dim(dat$X_train)[2L]
   Xtr <- predictor_array_to_list(dat$X_train)
   Xte <- predictor_array_to_list(dat$X_test)

@@ -114,7 +114,7 @@ fit_architecture_checkpoint <- function(i) {
     }
   }, error = function(e) list(error = conditionMessage(e)))
   ok <- is.null(z$error) && (family == "SC" || (length(z$cv_mspe) == 1L && is.finite(z$cv_mspe)))
-  if (!ok && is.null(z$error)) z$error <- "Nonfinite training CV"
+  if (!ok && is.null(z$error)) z$error <- "Non-finite training CV."
   result <- c(list(ok = ok, signature = signature, architecture = as.list(arch),
     started_at = as.character(start), ended_at = as.character(Sys.time()),
     elapsed_sec = unname(proc.time()[3L] - t0)), z)

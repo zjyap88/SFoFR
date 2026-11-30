@@ -17,6 +17,8 @@ if (requireNamespace("RhpcBLASctl", quietly = TRUE)) {
   try(RhpcBLASctl::omp_set_num_threads(1), silent = TRUE)
 }
 
+# Function-level defaults used by cache_sr_basis_grid() and related helpers.
+# Published experiments supply their settings explicitly from experiments/protocol.R.
 SR_DEFAULT_RESOLUTION_MENU <- data.frame(L_main = c(20L, 20L, 20L), L_y = c(20L, 20L, 20L),
   L_int = c(4L, 6L, 8L))
 SR_DEFAULT_LAMBDA_GRID <- c(1e-6, 3e-6, 1e-5, 3e-5, 1e-4, 3e-4,
@@ -28,6 +30,7 @@ SR_DEFAULT_DEGREE_Y <- 3L
 SR_DEFAULT_K_CV <- 5L
 SR_DEFAULT_ALLOW_SELF_INTERACTIONS <- TRUE
 SR_DEFAULT_NUMERIC_EPS <- 1e-10
+# Retained compatibility binding; the experiment protocol supplies its own rho grid.
 rho_grid <- SR_DEFAULT_RHO_GRID
 SR_FIRST_INTERACTION_SCREEN_RHO <- 1
 
@@ -184,7 +187,7 @@ normalize_effect_support <- function(support, p) {
   }
   colnames(interaction) <- c("a", "b")
   if (nrow(interaction) > 0L) {
-    # Strong heredity: every selected interaction carries both parent mains.
+    # Strong heredity: every selected interaction carries both parent main effects.
     main <- sort(unique(c(main, as.integer(interaction))))
   }
   list(main = main, interaction = interaction)

@@ -322,7 +322,7 @@ tune_sr_penalties <- function(cache, support, p, lambda_grid, rho_grid) {
       rows[[rr]] <- data.frame(rho = if (has_interaction) rho_use[ri] else NA_real_,
         lambda_main = lambda_grid[li],
         lambda_int = if (has_interaction) lambda_grid[li] * rho_use[ri] else NA_real_,
-        rank = NA_integer_,   # retained only as a compatibility field; no RRR is fitted
+        rank = NA_integer_,   # retained only as a compatibility field; no reduced-rank regression is fitted
         cv_mspe = mean(x), cv_se = if (length(x) > 1L) stats::sd(x) / sqrt(length(x)) else 0,
         stringsAsFactors = FALSE)
       rr <- rr + 1L
@@ -393,7 +393,7 @@ reconstruct_sr_coefficients <- function(fit, original_predictor_units = TRUE,
   include_interactions = TRUE) {
   if (!inherits(fit, c("sr_fit", "polar_clean_fit"))) {
     if (!is.null(fit$fit) && inherits(fit$fit, c("sr_fit", "polar_clean_fit"))) fit <- fit$fit
-    else stop_with_message("fit must be a sr_fit object or contain one in $fit.")
+    else stop_with_message("fit must be an sr_fit object or contain one in $fit.")
   }
 
   obj <- fit$obj
@@ -505,7 +505,7 @@ fit_sr_model <- function(dat, folds, arch, variant, control, truth = NULL, seed 
       rho = as.numeric(z$best$rho[1L]), path = z$path,
       fitted_model = if (save_native_fit()) compact_sr_fit(z$fit) else NULL))
   }
-  support <- switch (variant, main = main_effect_support(p),
+  support <- switch(variant, main = main_effect_support(p),
     all = all_effect_support(p, control$allow_self),
     oracle = make_effect_support(truth$main, truth$interaction, p),
     stop("Unknown SR variant: ", variant))

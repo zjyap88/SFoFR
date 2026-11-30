@@ -1,3 +1,4 @@
+# Display pooled temporal accuracy from the existing summary table.
 temporal_display_table <- function(summary) {
   keys <- unique(summary[c("method", "variant")])
   table <- data.frame(procedure = paste(keys$method, keys$variant))

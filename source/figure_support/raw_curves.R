@@ -1,4 +1,4 @@
-# Raw Ocean and strictly complete Sapflow curves with their sample means.
+# Raw Ocean and strictly complete sap-flow curves with their sample means.
 for (pkg in c('ggplot2', 'patchwork')) {
   if (!requireNamespace(pkg, quietly = TRUE)) stop('Install R package: ', pkg)
 }
@@ -37,10 +37,16 @@ e <- new.env(parent = emptyenv())
 data('ocean', package = 'FRegSigCom', envir = e)
 o <- e$ocean
 if (length(o) < 5 || nrow(o[[1]]) != 116L) stop('Unexpected ocean dataset')
-o_labels <- c('', expression('kg m'^- 3), expression(degree * C),
-  expression(mu * 'mol kg'^- 1), expression(mu * 'g L'^- 1))
+o_labels <- list('Salinity (PSS-78)', expression('Potential density (kg m'^- 3 * ')'),
+  expression('Temperature (' * degree * C * ')'),
+  expression('Oxygen (' * mu * 'mol kg'^- 1 * ')'),
+  expression('Chloropigment (' * mu * 'g L'^- 1 * ')'))
 o_panels <- lapply(1:5, function(i) plot_raw_curve_panel(as.matrix(o[[i]]),
   seq(0, 200, length.out = ncol(o[[i]])), 'Depth (m)', o_labels[[i]], letters[i]))
+# Local print-size overrides; retain the shared theme for other uses.
+o_panels <- lapply(o_panels, function(p) p +
+  theme(axis.title = element_text(size = 16), axis.text = element_text(size = 14),
+    plot.tag = element_text(size = 16)))
 save_raw_curve_pdf('Fig1_ocean_raw_curves', patchwork::wrap_plots(o_panels, ncol = 3), 13.2, 8.6)
 
 # Read raw SAPFLUXNET CSVs
@@ -53,8 +59,16 @@ cfg$sapflow_dir <- 'inputs'
 s <- read_application_data(cfg)
 if (nrow(s$Y) != 358L) stop('Expected 358 strictly complete Sapflow days')
 sp <- c(list(s$Y), lapply(seq_len(5), function(j) matrix(s$X[, j,], nrow = nrow(s$Y))))
-s_labels <- list(expression('cm'^3 * ' cm'^- 2 * ' h'^- 1), expression('W m'^- 2), expression(degree * C),
-  'kPa', expression('m s'^- 1), '%')
+# Two-line labels leave room for full variable names within each raw-curve panel.
+s_labels <- list(expression(atop('Sap flux density', '(cm'^3 * ' cm'^- 2 * ' h'^- 1 * ')')),
+  expression(atop('Shortwave radiation', '(W m'^- 2 * ')')),
+  expression(atop('Air temperature', '(' * degree * C * ')')),
+  expression(atop('Vapour pressure deficit', '(kPa)')),
+  expression(atop('Wind speed', '(m s'^- 1 * ')')),
+  expression(atop('Relative humidity', '(%)')))
 sp_panels <- lapply(seq_along(sp), function(i) plot_raw_curve_panel(sp[[i]],
-  seq(0, 23.5, length.out = ncol(sp[[i]])), 'Time (h)', s_labels[[i]], letters[i]))
+  seq(0, 23.5, length.out = ncol(sp[[i]])), 'Nominal solar time (h)', s_labels[[i]], letters[i]))
+sp_panels <- lapply(sp_panels, function(p) p +
+  theme(axis.title = element_text(size = 24), axis.text = element_text(size = 18),
+    plot.tag = element_text(size = 20)))
 save_raw_curve_pdf('Fig6_sapflow_raw_curves', patchwork::wrap_plots(sp_panels, ncol = 3), 13.2, 8.6)

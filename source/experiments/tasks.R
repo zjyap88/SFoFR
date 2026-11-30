@@ -6,8 +6,6 @@ temporal_scenarios <- function(config) {
   intersect(names(temporal_partition_counts), config$sapflow_scenarios)
 }
 
-# One task planner for local execution and exact summary coverage.
-# Frozen public manifests determine cell identities and the first 100 task indices.
 check_run_config <- function(config) {
   choices <- list(methods = c("SR", "SC", "PLS"),
     simulation_settings = c("sim1", "sim2"),
@@ -130,6 +128,8 @@ plan_area_tasks <- function(root, config, area) {
   planned
 }
 
+# One task planner for local execution and exact summary coverage.
+# Frozen public manifests determine cell identities and the first 100 task indices.
 plan_tasks <- function(root, config) {
   tasks <- rbind(plan_area_tasks(root, config, "simulations"),
     plan_area_tasks(root, config, "applications"))
@@ -179,7 +179,7 @@ task_identity <- function(tasks) {
 }
 
 # Extended independent units use disjoint bands, without changing first-100 arithmetic.
-# Ten seed positions per unit leave room for the fivefold within-task offsets.
+# Ten seed positions per unit leave room for the five-fold within-task offsets.
 extended_task_seed <- function(study, unit, stream) {
   studies <- c("sim1_L2", "sim1_L4", "sim2_L2", "sim2_L4", "ocean", "sapflow")
   bases <- c(dgp = 300000000, folds = 600000000, pls = 900000000, sc = 1200000000)

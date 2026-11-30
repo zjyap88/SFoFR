@@ -202,8 +202,8 @@ extract_pls_intercept_coefficients <- function(fit, q) {
     stop("Unexpected plsreg2 coefficient dimension: expected ", q + 1L,
       " rows but found ", nrow(B), ".", call. = FALSE)
   }
-  # plsdepot::plsreg2 stores the intercept in the last row.  This
-  # Move that intercept to the first row before augmented-design prediction.
+  # plsdepot::plsreg2 stores the intercept in the last row;
+  # move it to the first row before augmented-design prediction.
   rbind(B[nrow(B),, drop = FALSE], B[- nrow(B),, drop = FALSE])
 }
 
@@ -240,7 +240,7 @@ fit_pls_support_and_rank <- function(dat, arch, variant, cfg, seed, truth = NULL
   } else if (variant == "all") {
     support <- all_effect_support(p, allow_self = TRUE)
   } else if (variant == "oracle") {
-    if (is.null(truth)) stop("Oracle PLS requires the true support")
+    if (is.null(truth)) stop("PLS True requires the true support.")
     support <- make_effect_support(truth$main, truth$interaction, p)
   } else if (variant == "selected") {
     selector <- select_pls_effects(response = dat$Y_train,
@@ -248,7 +248,7 @@ fit_pls_support_and_rank <- function(dat, arch, variant, cfg, seed, truth = NULL
     support <- make_effect_support(selector$selected_main_effects,
       selector$selected_interaction_effects, p)
   } else {
-    stop("Unknown simulation PLS variant: ", variant)
+    stop("Unknown PLS variant: ", variant)
   }
 
   design <- make_pls_design(Y_train = dat$Y_train, X_train = dat$X_train, X_test = dat$X_test,
@@ -387,7 +387,7 @@ fit_pls_screen_candidate <- function(Z_no_intercept, C, Z_aug, Y_target, ncomp, 
     Y_hat <- reconstruct_pls_screen_curves(Z_aug, coef_aug, S_y_inv, B_y)
     mse <- mean((Y_target - Y_hat)^2)
     if (!is.finite(mse)) {
-      stop("non-finite support-screen MSE")
+      stop("Non-finite support-screen MSE.")
     }
     rm(fit, coef_aug, Y_hat)
     collect_fit_memory()
@@ -459,7 +459,7 @@ select_pls_effects <- function(response, predictors_train, nbf_x, nbf_y, verbose
   }
 
   if (!any(is.finite(error_main))) {
-    stop("Robust PLS selector: all one-main models failed numerically.")
+    stop("Robust PLS selector: all single-main-effect models failed numerically.")
   }
 
   imp_var <- order(error_main)
@@ -614,7 +614,7 @@ tune_pls_rank <- function(design, component_grid, split) {
   candidate <- candidate[candidate >= 1L & candidate <= max_h]
 
   if (length(candidate) == 0L) {
-    stop("No admissible PLS PLS ranks for this support/design.")
+    stop("No admissible PLS ranks for this support/design.")
   }
 
   rows <- vector("list", length(candidate))
@@ -628,7 +628,7 @@ tune_pls_rank <- function(design, component_grid, split) {
       Y_hat <- reconstruct_pls_curves(C_hat, design)
       mse <- mean((design$Y_smooth[split$valid,, drop = FALSE] - Y_hat)^2)
       if (!is.finite(mse)) {
-        stop("non-finite validation MSE")
+        stop("Non-finite validation MSE.")
       }
       rm(fit, C_hat, Y_hat)
       collect_fit_memory()
@@ -646,7 +646,7 @@ tune_pls_rank <- function(design, component_grid, split) {
   curve <- do.call(rbind, rows)
   good <- curve$ok & is.finite(curve$validation_mse)
   if (!any(good)) {
-    stop("Every PLS PLS rank failed for this support/design.")
+    stop("Every PLS rank failed for this support/design.")
   }
 
   ord <- which(good)[order(curve$validation_mse[good], curve$ncomp[good])]
@@ -678,7 +678,7 @@ refit_pls_admissible_rank <- function(design, tuning, label = "PLS") {
       C_pred <- predict_pls_coefficients(design$Z_test, fit$coef_aug)
       pred <- reconstruct_pls_curves(C_pred, design)
       if (any(!is.finite(pred))) {
-        stop("non-finite prediction")
+        stop("Non-finite prediction.")
       }
       fitted_model <- if (save_native_fit()) list(coef_aug = fit$coef_aug,
         basis = design$coefficient_basis, support = design$support, ncomp = h) else NULL

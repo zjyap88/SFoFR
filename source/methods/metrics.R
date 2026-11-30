@@ -6,7 +6,7 @@ prediction_metrics <- function(pred, dat) {
   if (!identical(dim(pred), dim(target))) {
     stop("Predictions must have the same matrix dimensions as Y_test")
   }
-  if (any(!is.finite(pred))) stop("Predictions contain nonfinite values")
+  if (any(!is.finite(pred))) stop("Predictions contain non-finite values.")
   err <- target - pred
   mspe <- mean(err^2)
   metric <- c(MSPE = mspe, RMSPE = sqrt(mspe), MAE = mean(abs(err)))

@@ -1,4 +1,4 @@
-# Pool test-day appearances rather than averaging partition-level R².
+# Pool test-day occurrences rather than averaging partition-level R^2.
 aggregate_temporal_table <- function(rows, config) {
   result <- list()
   for (scenario in temporal_scenarios(config)) for (method in config$methods)

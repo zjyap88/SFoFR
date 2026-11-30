@@ -32,7 +32,8 @@ read_application_data <- function(cfg) {
   z <- merge(env, sap, by = "solar_TIMESTAMP", all = FALSE, sort = TRUE)
   z$date <- substr(z$solar_TIMESTAMP, 1L, 10L)
   dates <- sort(unique(z$date))
-  required <- c(predictors, all_trees)  # same strict-completeness rule as the original runner
+  # Require complete observations for all predictors and every tree at all daily slots.
+  required <- c(predictors, all_trees)
   good <- vapply(dates, function(day) {
     d <- z[z$date == day,, drop = FALSE]
     nrow(d) == x$slots && !anyDuplicated(d$solar_TIMESTAMP) &&
@@ -50,7 +51,7 @@ read_application_data <- function(cfg) {
     for (j in seq_len(p)) X[i, j,] <- as.numeric(d[[predictors[j]]])
     Y[i,] <- as.numeric(d[[x$tree]])
   }
-  if (any(!is.finite(X)) || any(!is.finite(Y))) stop("Nonfinite values in sapflow curves")
+  if (any(!is.finite(X)) || any(!is.finite(Y))) stop("Non-finite values in sapflow curves.")
   list(X = X, Y = Y, s_grid = seq(0, 1, length.out = x$slots), t_grid = seq(0, 1, length.out = x$slots),
     predictor_names = names(x$predictor_map), id = dates)
 }

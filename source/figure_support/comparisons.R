@@ -1,7 +1,7 @@
-# Ten manuscript plots
+# Eight comparison, prediction and coefficient figures (Figs 2–5 and 7–10).
 if (!requireNamespace('ggplot2', quietly = TRUE)) stop('Install ggplot2')
 if (!requireNamespace('patchwork', quietly = TRUE)) stop('Install patchwork')
-if (!requireNamespace('grid', quietly = TRUE)) stop('The base-recommended grid package is missing')
+if (!requireNamespace('grid', quietly = TRUE)) stop('The base R grid package is missing.')
 suppressPackageStartupMessages(library(ggplot2))
 
 comparison_figure_dir <- figure_output_dir
@@ -76,7 +76,8 @@ plot_architecture_frequencies <- function(study) {
     breaks = c(0, 25, 50, 75, 100), name = 'Frequency (%)') + scale_x_discrete(drop = FALSE) +
     scale_y_discrete(drop = FALSE) +
     coord_fixed(ratio = .82) + labs(x = expression(L[M]), y = expression(L[I])) +
-    comparison_plot_theme() + theme(legend.position = 'right')
+    comparison_plot_theme() + theme(legend.position = 'right',
+    legend.title = element_text(size = 9))
   p
 }
 
@@ -106,9 +107,9 @@ plot_pointwise_rmse <- function(study) {
     scale_linetype_manual(values = METHOD_LINETYPES[c('SR', 'SC', 'PLS')],
     labels = DISPLAY_SELECT[c('SR', 'SC', 'PLS')], drop = FALSE) +
     labs(x = if (study == 'ocean') 'Depth (m)' else 'Nominal solar time (h)',
-    y = if (study == 'ocean') 'RMSE (salinity)' else expression('RMSE (cm'^3 * ' cm'^- 2 * ' h'^- 1 * ')')) +
+    y = if (study == 'ocean') 'RMSE (PSS-78 scale)' else expression('RMSE (cm'^3 * ' cm'^- 2 * ' h'^- 1 * ')')) +
     guides(color = guide_legend(nrow = 1), linetype = guide_legend(nrow = 1)) +
-    comparison_plot_theme() + theme(legend.position = 'bottom')
+    comparison_plot_theme() + theme(legend.position = 'bottom', legend.key.width = grid::unit(25, 'mm'))
 }
 
 plot_anchor_predictions <- function(study, anchor, case_ids, case_descriptions) {
@@ -138,17 +139,21 @@ plot_anchor_predictions <- function(study, anchor, case_ids, case_descriptions) 
     facet_wrap( ~ panel, ncol = 2, scales = if (study == 'ocean') 'fixed' else 'free_y') +
     scale_colour_manual(values = METHOD_COLORS, labels = DISPLAY_SELECT, drop = FALSE) +
     scale_linetype_manual(values = METHOD_LINETYPES, labels = DISPLAY_SELECT, drop = FALSE) +
-    labs(x = if (study == 'ocean') 'Depth (m)' else 'Time (h)',
-    y = if (study == 'ocean') 'Salinity' else 'Sap flux density') +
+    labs(x = if (study == 'ocean') 'Depth (m)' else 'Nominal solar time (h)',
+    y = if (study == 'ocean') 'Salinity (PSS-78)' else
+      expression('Sap flux density (cm'^3 * ' cm'^- 2 * ' h'^- 1 * ')')) +
     guides(color = guide_legend(nrow = 1), linetype = guide_legend(nrow = 1)) +
-    comparison_plot_theme() + theme(legend.position = 'bottom',
-    strip.text = element_text(size = 12, hjust = 0), strip.background = element_blank())
+    comparison_plot_theme() + theme(legend.position = 'bottom', legend.key.width = grid::unit(25, 'mm'),
+    axis.title = element_text(size = 18), axis.text = element_text(size = 16),
+    legend.text = element_text(size = 16),
+    strip.text = element_text(size = 16, hjust = 0), strip.background = element_blank())
   list(plot = p)
 }
 
-# Coefficient colourbar: exactly three ticks, zero centred, without glyph clashes.
+# Coefficient colour bar: exactly three ticks and zero centred.
+# Retain the untitled numeric scale; enlarge local title styling without adding a title.
 format_colorbar_number <- function(z) {
-  if (!is.finite(z)) stop('Non-finite colorbar break')
+  if (!is.finite(z)) stop('Non-finite colour-bar break.')
   if (abs(z) < 1e-12) return('0')
   x <- signif(z, 2L)
   format(x, scientific = abs(x) < 0.001 || abs(x) >= 10000, trim = TRUE)
@@ -166,12 +171,13 @@ plot_coefficient_surface <- function(z, x, y, xlab, ylab, letter, reverse_y = FA
     midpoint = 0, limits = c(- A, A), breaks = c(- A, 0, A),
     labels = vapply(c(- A, 0, A), format_colorbar_number, character(1)), name = NULL,
     guide = guide_colorbar(direction = 'horizontal',
-    barwidth = grid::unit(37, 'mm'), barheight = grid::unit(3.2, 'mm'),
+    barwidth = grid::unit(70, 'mm'), barheight = grid::unit(4.5, 'mm'),
     title = NULL, label.position = 'bottom')) + labs(x = xlab, y = ylab, tag = paste0('(', letter, ')')) +
     coord_fixed(ratio = 1, expand = FALSE) + comparison_plot_theme(base_size = 11) +
-    theme(legend.position = 'bottom', legend.text = element_text(size = 8.5),
+    theme(legend.position = 'bottom', legend.text = element_text(size = 20),
+    legend.title = element_text(size = 22), plot.tag = element_text(size = 20),
     legend.margin = margin(0, 0, 0, 0), legend.box.margin = margin(0, 0, 0, 0), plot.margin = margin(7, 6, 4, 6),
-    axis.title = element_text(size = 10), axis.text = element_text(size = 9))
+    axis.title = element_text(size = 22), axis.text = element_text(size = 20))
 
   if (!is.null(domain_max)) {
     ticks <- if (domain_max >= 100) seq(0, domain_max, by = 50) else c(0, 5, 10, 15, 20)
@@ -222,7 +228,7 @@ plot_anchor_coefficients <- function(study) {
     ty <- 200 * cobj$t_grid
     ix <- 200 * cobj$interaction_grid
     slice <- which.min(abs(ty - 50))
-    if (abs(ty[slice] - 50) > 1) stop('Ocean 50m slice unavailable')
+    if (abs(ty[slice] - 50) > 1) stop('Ocean 50 m slice unavailable.')
     plots <- list(plot_coefficient_surface(cobj$main[[mains[1]]], sx, ty, 's (m)', 't (m)', 'a', TRUE, 200),
       plot_coefficient_surface(cobj$main[[mains[2]]], sx, ty, 's (m)', 't (m)', 'b', TRUE, 200),
       plot_coefficient_surface(cobj$interaction[[ints]][,, slice], ix, ix, 'u (m)', 'v (m)', 'c', TRUE, 200))
@@ -243,7 +249,12 @@ plot_anchor_coefficients <- function(study) {
     pint <- lapply(seq_along(ints), function(i)
       plot_coefficient_surface(cobj$interaction[[ints[i]]][,, slice], ix, ix,
       'u (h)', 'v (h)', letters[i + 4L], FALSE, 23.5))
-    save_seven_coefficient_panels('Fig10_sapflow_coefficients_split053', c(pmain, pint))
+    # Seven panels are included at 0.8 linewidth; increase text locally for this figure.
+    panels <- lapply(c(pmain, pint), function(p) p +
+      theme(axis.title = element_text(size = 26), axis.text = element_text(size = 24),
+        legend.title = element_text(size = 26), legend.text = element_text(size = 24),
+        plot.tag = element_text(size = 24)))
+    save_seven_coefficient_panels('Fig10_sapflow_coefficients_split053', panels)
   }
 }
 
@@ -287,7 +298,6 @@ select_ocean_observed_profiles <- function(anchor, max_shape_correlation = 0.92)
   typical_mean <- setdiff(order(abs(means - median(means))), lowest_mean)[1L]
   largest_range <- setdiff(order(- ranges), c(lowest_mean, typical_mean))[1L]
   latest_peak <- setdiff(order(- peaks), c(lowest_mean, typical_mean, largest_range))[1L]
-  largest_rangeases <- c(lowest_mean, typical_mean, largest_range, latest_peak)
   keep <- largest_range
 
   cutoff <- sqrt(2 * (1 - max_shape_correlation))
@@ -317,7 +327,7 @@ select_ocean_observed_profiles <- function(anchor, max_shape_correlation = 0.92)
   if (length(chosen) != 4L)
     stop('Ocean Fig4 requires four distinct observed-only profiles; ',
     'the original diversity criterion retained fewer. ',
-    'Reconcile the figure and caption instead of changing selection silently.')
+    'reconcile the figure and caption instead of changing selection silently.')
 
   # Preserve the original distinctive high-range profile in panel (c).
   others <- setdiff(chosen, keep)

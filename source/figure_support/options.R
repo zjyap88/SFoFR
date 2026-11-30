@@ -1,5 +1,7 @@
 # Archived manuscript figure display settings and fixed anchor identifiers.
+# Ocean: illustrative fit at the modal architecture (20, 18, 20).
 OCEAN_ANCHOR_SPLIT <- 51L
+# Sap-flow: median MSPE among fits at the modal architecture (20, 8, 20).
 SAPFLOW_ANCHOR_SPLIT <- 53L
 
 # Ocean panels are selected by pairwise distance

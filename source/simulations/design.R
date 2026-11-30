@@ -17,7 +17,7 @@ simulation_task_seeds <- function(cfg) {
 }
 
 simulation_truth <- function(setting) {
-  switch (setting, sim1 = list(main = c(2L, 3L, 4L, 5L),
+  switch(setting, sim1 = list(main = c(2L, 3L, 4L, 5L),
     interaction = matrix(c(2L, 2L, 3L, 4L, 4L, 5L), ncol = 2L, byrow = TRUE)), sim2 = list(main = c(1L, 2L, 3L, 4L),
     interaction = matrix(c(1L, 1L, 2L, 3L, 3L, 4L), ncol = 2L, byrow = TRUE)), stop("Unknown setting: ", setting))
 }
@@ -46,6 +46,8 @@ make_simulation_split <- function(cfg) {
       n_train = cfg$n_train, n_test = cfg$n_test, m_grid = cfg$n_grid,
       response_noise_var = cfg$sigma_y2, predictor_noise_var = cfg$sigma_x2,
       seed = seeds$dgp, calibration = calibration, keep_components = FALSE)
+    # Frozen final response-noise protocol: redraw at dgp seed + 50000000L.
+    # Retain the generator's earlier response draws: they precede predictor noise.
     set.seed(as.integer(seeds$dgp + 50000000L))
     X_train <- z$X_train
     X_test <- z$X_test

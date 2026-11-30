@@ -1,4 +1,3 @@
-#!/usr/bin/env Rscript
 # Aggregate individual fit records using the manuscript formulas.
 check_result_coverage <- function(results, tasks, simulation = TRUE) {
   unit <- if (simulation) "rep" else "split"

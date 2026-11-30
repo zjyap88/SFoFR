@@ -34,7 +34,7 @@ results_dir <- "output_full"
 save_fits <- FALSE
 keep_checkpoints <- FALSE
 
-# Locate the package when sourced or run with Rscript.
+# Locate the repository when sourced or run with Rscript.
 script_file <- NULL
 for (frame in sys.frames()) {
   if (!is.null(frame$ofile) && basename(frame$ofile) == "run.R") script_file <- frame$ofile

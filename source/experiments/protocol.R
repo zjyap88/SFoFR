@@ -15,6 +15,7 @@ make_experiment_config <- function(study, task_id, unit = NULL, run_config = NUL
   }
   if (length(unit) != 1L || is.na(unit) || unit < 1L || unit > limit)
     stop("Replication/split is outside the configured task plan")
+  # Keep both constructions: each branch yields the published 25-value lambda grid.
   lambda <- sort(unique(c(1e-10, 3e-10, 1e-9, 3e-9, 1e-8,
     3e-8, 1e-7, 3e-7, SR_EXPERIMENT_LAMBDA_GRID)))
   if (is_sim) {
@@ -38,7 +39,7 @@ make_experiment_config <- function(study, task_id, unit = NULL, run_config = NUL
     n_train = 100L, n_test = 200L, n_grid = 100L,
     sigma_x2 = 4, sigma_y2 = 4, sim2_target_snr = 0.50, sim2_interaction_main_ratio = 0.50,
     inner_folds = 5L,
-  # Full training-only outer CV
+    # PLS architecture: 5-fold CV within the training data.
     pls_arch_cv_folds = 5L, pls_components = c(2:10, 12L, 15L, 20L, 25L, 30L, 35L, 40L, 45L), bases = list(
     main = bases, response = bases, interaction = interactions, pls_x = bases, pls_y = bases),
     sr = list(lambda_grid = lambda, rho_grid = rho, max_steps = 60L,
