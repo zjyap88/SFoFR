@@ -37,9 +37,7 @@ renv::activate()
 renv::restore()
 ```
 
-If activation does not persist after the restart, run `source("renv/activate.R")` from the repository root before restoring.
-
-The Conda environment is optional if a compatible R installation is available. The lockfile was reconstructed from the original installed-package metadata. Table and figure reconstruction was verified in an isolated macOS environment using R 4.5.3, with newer versions of two indirect dependencies (`mclust` 6.1.4 and `mvtnorm` 1.5-0) owing to platform-specific compilation issues. The original lockfile is retained; exact Linux restoration and fresh model fitting have not been verified.
+If activation does not persist after the restart, run `source("renv/activate.R")` from the repository root before restoring. The Conda environment is optional if a compatible R installation is available.
 
 ## 2. Three entry points
 
@@ -146,7 +144,7 @@ After all requested fits succeed and consolidated files have been checked, `<res
 
 After an interruption, confirm that the parent process, workers and any cluster jobs have stopped before removing a stale `<results_dir>/.run_lock`. If a task lock is reported stale, remove only the matching lock folder in `<results_dir>/.work/<mode>-<fingerprint>/.task_locks/`. Preserve the working files and checkpoints; inspect interrupted initialization or consolidation before resuming.
 
-Resume with the same source location, inputs, R environment, output directory and settings, including both worker counts, `save_fits` and `keep_checkpoints`. The fingerprint includes `architecture_workers`, `save_fits`, `keep_checkpoints` and source hashes, but not `fit_workers`. Use a fresh output directory for changed source or settings, or the matching original source snapshot for existing checkpoints.
+Resume with the same source location, inputs, R environment, output directory and settings, including both worker counts, `save_fits` and `keep_checkpoints`. Use a new output directory if the source code or experimental settings have changed.
 
 ## 4. Tables
 
@@ -179,7 +177,7 @@ The temporal results table pools test-day occurrences (`test_day_occurrences`). 
 
 ## 7. Data sources and attribution
 
-Ocean: the `ocean` dataset in the R package `FRegSigCom` (version 0.3.0), sourced from the Hawaii Ocean Time-series programme (Karl and Lukas, 1996). The response is practical salinity (PSS-78) and the predictors are potential density, temperature, oxygen and chloropigment. The 116 observations and 101-point grids are loaded by `source/experiments/data.R`. `FRegSigCom` is licensed under GPL-2; its documentation does not specify a separate Ocean dataset licence.
+Ocean: the `ocean` dataset in the R package `FRegSigCom` (version 0.3.0), sourced from the Hawaii Ocean Time-series programme (Karl and Lukas, 1996). The response is practical salinity (PSS-78) and the predictors are potential density, temperature, oxygen and chloropigment. The 116 observations and 101-point grids are loaded by `source/experiments/data.R`. 
 
 Sap-flow: [SAPFLUXNET v0.1.5](https://doi.org/10.5281/zenodo.3971689), site AUS_WOM (Poyatos et al., 2021), tree `AUS_WOM_Eru_Js_4` (*Eucalyptus rubida*), calendar year 2013. The original environmental and sap flux density CSVs are included without modification under the [CC BY 4.0 licence](https://creativecommons.org/licenses/by/4.0/). A day is retained only when all 48 distinct nominal half-hourly solar-time slots are present and all five predictors and every tree at the site have complete values. This retains 358 days. Predictors: shortwave radiation, air temperature, vapour pressure deficit, wind speed and relative humidity.
 
