@@ -181,7 +181,7 @@ Sap-flow: [SAPFLUXNET v0.1.5](https://doi.org/10.5281/zenodo.3971689), site AUS_
 
 ### Downloading the sap-flow data
 
-The two CSVs are included in `source/figure_support/inputs/`. To download them separately without retrieving the full database, use Python 3.10 or later and `unzip-http`. Run from the repository root on macOS or Linux (use a separate copy if the files are already present).
+The two CSVs are included in `source/figure_support/inputs/`. To download them separately without retrieving the full database, use Python 3.10 or later and `unzip-http`.
 
 ```bash
 python3 -m venv .venv
