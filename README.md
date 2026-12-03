@@ -142,9 +142,7 @@ After all requested fits succeed and consolidated files have been checked, `<res
 
 ### Locks and restart
 
-After an interruption, confirm that the parent process, workers and any cluster jobs have stopped before removing a stale `<results_dir>/.run_lock`. If a task lock is reported stale, remove only the matching lock folder in `<results_dir>/.work/<mode>-<fingerprint>/.task_locks/`. Preserve the working files and checkpoints; inspect interrupted initialization or consolidation before resuming.
-
-Resume with the same source location, inputs, R environment, output directory and settings, including both worker counts, `save_fits` and `keep_checkpoints`. Use a new output directory if the source code or experimental settings have changed.
+Interrupted runs can be resumed using the same settings and output directory. If stale locks remain, ensure that all associated processes and workers have stopped before removing the .run_lock or the corresponding task lock. Do not delete the working files or checkpoints. Use a new output directory if the source code, inputs, R environment or experimental settings have changed.
 
 ## 4. Tables
 
