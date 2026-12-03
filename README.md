@@ -1,8 +1,7 @@
-# SFoFR — reproducibility supplement
+# SFoFR
 
-Replication repository for **Structural Regularisation for Second-Order Function-on-Function Regression** (SR), with signal compression (SC; Luo and Qi, 2019, implemented in `FRegSigCom`) and partial least squares (PLS; Beyaztaş and Shang, 2021) comparisons.
+Code for **Structural Regularisation for Second-Order Function-on-Function Regression** (SR), with signal compression (SC; Luo and Qi, 2019, implemented in `FRegSigCom`) and partial least squares (PLS; Beyaztaş and Shang, 2021) comparisons.
 
-**How to cite:** Please cite the accompanying manuscript, *Structural Regularisation for Second-Order Function-on-Function Regression*.
 
 ## 1. Software
 
